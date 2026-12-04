@@ -3,6 +3,7 @@ package cloudconnexa
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -33,5 +34,31 @@ func TestHost_GatewaysIDsRoundTrip(t *testing.T) {
 	}
 	if _, ok := raw["gatewaysIds"]; !ok {
 		t.Error("Expected JSON key \"gatewaysIds\" to be present")
+	}
+}
+
+func TestHostConnector_CN(t *testing.T) {
+	encoded, err := json.Marshal(HostConnector{Name: "connector", CN: "host-01.acme.local"})
+	if err != nil {
+		t.Fatalf("Marshal failed: %v", err)
+	}
+	if !strings.Contains(string(encoded), `"cn":"host-01.acme.local"`) {
+		t.Errorf("Expected cn to be encoded, got %s", encoded)
+	}
+
+	encoded, err = json.Marshal(HostConnector{Name: "connector"})
+	if err != nil {
+		t.Fatalf("Marshal failed: %v", err)
+	}
+	if strings.Contains(string(encoded), `"cn"`) {
+		t.Errorf("Expected no cn key, got %s", encoded)
+	}
+
+	var decoded HostConnector
+	if err := json.Unmarshal([]byte(`{"id":"c-1","cn":"host-01.acme.local"}`), &decoded); err != nil {
+		t.Fatalf("Unmarshal failed: %v", err)
+	}
+	if decoded.CN != "host-01.acme.local" {
+		t.Errorf("Expected CN 'host-01.acme.local', got %q", decoded.CN)
 	}
 }

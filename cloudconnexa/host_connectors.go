@@ -15,6 +15,7 @@ type HostConnector struct {
 	ID               string `json:"id,omitempty"`
 	Name             string `json:"name"`
 	Description      string `json:"description,omitempty"`
+	CN               string `json:"cn,omitempty"`
 	NetworkItemID    string `json:"networkItemId"`
 	NetworkItemType  string `json:"networkItemType"`
 	VpnRegionID      string `json:"vpnRegionId"`

@@ -10,11 +10,12 @@ import (
 )
 
 // DeviceDetail represents a device in CloudConnexa.
-// Fields match the API v1.2.0 DeviceResponse schema.
+// Fields match the API v1.2.6 DeviceResponse schema.
 type DeviceDetail struct {
 	ID               string `json:"id"`
 	Name             string `json:"name"`
 	Description      string `json:"description,omitempty"`
+	CN               string `json:"cn,omitempty"`
 	Platform         string `json:"platform,omitempty"`
 	UserID           string `json:"userId"`
 	ClientUUID       string `json:"clientUUID,omitempty"`
@@ -45,6 +46,7 @@ type DeviceListOptions struct {
 type DeviceUpdateRequest struct {
 	Name        string `json:"name,omitempty"`
 	Description string `json:"description,omitempty"`
+	CN          string `json:"cn,omitempty"`
 }
 
 // DeviceCreateRequest represents the request body for creating a device.
@@ -52,6 +54,7 @@ type DeviceUpdateRequest struct {
 type DeviceCreateRequest struct {
 	Name        string `json:"name,omitempty"`
 	Description string `json:"description,omitempty"`
+	CN          string `json:"cn,omitempty"`
 	ClientUUID  string `json:"clientUUID,omitempty"`
 }
 

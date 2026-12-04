@@ -146,11 +146,20 @@ func TestDevicesService_Update(t *testing.T) {
 			t.Errorf("Expected userId=user-123, got %s", got)
 		}
 
+		var req DeviceUpdateRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatalf("Failed to decode request body: %v", err)
+		}
+		if req.CN != "laptop-043" {
+			t.Errorf("Expected cn 'laptop-043', got %q", req.CN)
+		}
+
 		// Mock response
 		device := DeviceDetail{
 			ID:          "device-123",
 			Name:        "Updated Device Name",
 			Description: "Updated description",
+			CN:          req.CN,
 			UserID:      "user-123",
 		}
 
@@ -166,6 +175,7 @@ func TestDevicesService_Update(t *testing.T) {
 	updateRequest := DeviceUpdateRequest{
 		Name:        "Updated Device Name",
 		Description: "Updated description",
+		CN:          "laptop-043",
 	}
 	result, err := client.Devices.Update("user-123", "device-123", updateRequest)
 	if err != nil {
@@ -178,6 +188,10 @@ func TestDevicesService_Update(t *testing.T) {
 
 	if result.Description != "Updated description" {
 		t.Errorf("Expected device description 'Updated description', got %s", result.Description)
+	}
+
+	if result.CN != "laptop-043" {
+		t.Errorf("Expected device cn 'laptop-043', got %s", result.CN)
 	}
 }
 
@@ -270,7 +284,7 @@ func TestDevicesService_Create(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			t.Fatalf("Failed to decode request body: %v", err)
 		}
-		if req.Name != "New Device" || req.ClientUUID != "uuid-1" {
+		if req.Name != "New Device" || req.ClientUUID != "uuid-1" || req.CN != "LAPTOP-042.acme.local" {
 			t.Errorf("Unexpected request body: %+v", req)
 		}
 
@@ -279,6 +293,7 @@ func TestDevicesService_Create(t *testing.T) {
 			Name:       req.Name,
 			UserID:     "user-123",
 			ClientUUID: req.ClientUUID,
+			CN:         req.CN,
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
@@ -292,6 +307,7 @@ func TestDevicesService_Create(t *testing.T) {
 		Name:        "New Device",
 		Description: "for testing",
 		ClientUUID:  "uuid-1",
+		CN:          "LAPTOP-042.acme.local",
 	})
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
@@ -301,6 +317,9 @@ func TestDevicesService_Create(t *testing.T) {
 	}
 	if device.ClientUUID != "uuid-1" {
 		t.Errorf("Expected ClientUUID 'uuid-1', got %s", device.ClientUUID)
+	}
+	if device.CN != "LAPTOP-042.acme.local" {
+		t.Errorf("Expected CN 'LAPTOP-042.acme.local', got %s", device.CN)
 	}
 }
 
@@ -425,6 +444,7 @@ func TestDeviceDetail_NewFieldsRoundTrip(t *testing.T) {
 		Name:             "Device 1",
 		UserID:           "user-1",
 		ClientUUID:       "uuid-1",
+		CN:               "LAPTOP-042.acme.local",
 		IPV4Address:      "10.0.0.5",
 		IPV6Address:      "fd00::5",
 		ConnectionStatus: "ONLINE",
@@ -449,9 +469,28 @@ func TestDeviceDetail_NewFieldsRoundTrip(t *testing.T) {
 	if err := json.Unmarshal(encoded, &raw); err != nil {
 		t.Fatalf("Unmarshal to map failed: %v", err)
 	}
-	for _, key := range []string{"clientUUID", "ipV4Address", "ipV6Address", "connectionStatus"} {
+	for _, key := range []string{"clientUUID", "cn", "ipV4Address", "ipV6Address", "connectionStatus"} {
 		if _, ok := raw[key]; !ok {
 			t.Errorf("Expected JSON key %q to be present", key)
+		}
+	}
+}
+
+func TestDeviceRequests_EmptyCNOmitted(t *testing.T) {
+	for name, req := range map[string]any{
+		"create": DeviceCreateRequest{Name: "Device"},
+		"update": DeviceUpdateRequest{Name: "Device"},
+	} {
+		encoded, err := json.Marshal(req)
+		if err != nil {
+			t.Fatalf("%s: Marshal failed: %v", name, err)
+		}
+		var raw map[string]any
+		if err := json.Unmarshal(encoded, &raw); err != nil {
+			t.Fatalf("%s: Unmarshal to map failed: %v", name, err)
+		}
+		if _, ok := raw["cn"]; ok {
+			t.Errorf("%s: Expected no cn key, got %s", name, encoded)
 		}
 	}
 }
