@@ -59,3 +59,29 @@ func TestIkeProtocol_UnmarshalAutoInitiateFalse(t *testing.T) {
 		t.Error("Expected AutoInitiate to be false")
 	}
 }
+
+func TestNetworkConnector_CN(t *testing.T) {
+	encoded, err := json.Marshal(NetworkConnector{Name: "connector", CN: "gw-01.acme.local"})
+	if err != nil {
+		t.Fatalf("Marshal failed: %v", err)
+	}
+	if !strings.Contains(string(encoded), `"cn":"gw-01.acme.local"`) {
+		t.Errorf("Expected cn to be encoded, got %s", encoded)
+	}
+
+	encoded, err = json.Marshal(NetworkConnector{Name: "connector"})
+	if err != nil {
+		t.Fatalf("Marshal failed: %v", err)
+	}
+	if strings.Contains(string(encoded), `"cn"`) {
+		t.Errorf("Expected no cn key, got %s", encoded)
+	}
+
+	var decoded NetworkConnector
+	if err := json.Unmarshal([]byte(`{"id":"c-1","cn":"gw-01.acme.local"}`), &decoded); err != nil {
+		t.Fatalf("Unmarshal failed: %v", err)
+	}
+	if decoded.CN != "gw-01.acme.local" {
+		t.Errorf("Expected CN 'gw-01.acme.local', got %q", decoded.CN)
+	}
+}
