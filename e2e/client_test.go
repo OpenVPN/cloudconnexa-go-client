@@ -356,3 +356,89 @@ func TestCreateNetwork(t *testing.T) {
 	require.NoError(t, err)
 	fmt.Printf("deleted %s network\n", response.ID)
 }
+
+func TestDevicePostureCRUD(t *testing.T) {
+	c := setUpClient(t)
+
+	version := func(v, cond string) *cloudconnexa.DevicePostureVersion {
+		return &cloudconnexa.DevicePostureVersion{Version: v, Condition: cond}
+	}
+	request := cloudconnexa.DevicePosture{
+		Name:          fmt.Sprintf("test-dp-%d", time.Now().UnixNano()),
+		Description:   "e2e",
+		UserGroupsIDs: []string{},
+		Windows: &cloudconnexa.DevicePostureWindows{
+			Allowed:               true,
+			Version:               version("10.0.19045", cloudconnexa.VersionConditionGTE),
+			Antiviruses:           []string{cloudconnexa.AntivirusMicrosoftDefender},
+			CustomAntiviruses:     []string{"Trend Micro Security"},
+			DiskEncryption:        &cloudconnexa.DiskEncryption{Type: cloudconnexa.DiskEncryptionSpecificVolume, Volume: "C"},
+			OpenVPNConnectVersion: version("3.5.0", cloudconnexa.VersionConditionGTE),
+		},
+		MacOS: &cloudconnexa.DevicePostureMacOS{
+			Allowed:               true,
+			Version:               version("14.0", cloudconnexa.VersionConditionGTE),
+			Antiviruses:           []string{cloudconnexa.AntivirusSentinelOne},
+			DiskEncrypted:         true,
+			OpenVPNConnectVersion: version("3.6.1", cloudconnexa.VersionConditionEqual),
+			Processes:             &cloudconnexa.ProcessCheck{Paths: []string{"/Applications/Falcon.app"}, Condition: cloudconnexa.ProcessConditionAnd},
+		},
+		Linux: &cloudconnexa.DevicePostureLinux{
+			Allowed:       true,
+			KernelVersion: version("6.8.0", cloudconnexa.VersionConditionGTE),
+			Distributions: []cloudconnexa.LinuxDistribution{
+				{Name: cloudconnexa.LinuxDistributionUbuntu, Version: version("24.04", cloudconnexa.VersionConditionGTE)},
+				{Name: "arch"},
+			},
+		},
+		Android: &cloudconnexa.DevicePostureMobile{
+			Allowed:               true,
+			Version:               version("13", cloudconnexa.VersionConditionGTE),
+			OpenVPNConnectVersion: version("3.4", cloudconnexa.VersionConditionLTE),
+		},
+		IOS: &cloudconnexa.DevicePostureMobile{Allowed: false},
+	}
+
+	created, err := c.DevicePostures.Create(&request)
+	require.NoError(t, err)
+	require.NotEmpty(t, created.ID)
+	t.Cleanup(func() {
+		if err := c.DevicePostures.Delete(created.ID); err != nil {
+			var apiErr *cloudconnexa.ErrClientResponse
+			if !errors.As(err, &apiErr) || apiErr.StatusCode() < 400 || apiErr.StatusCode() >= 500 {
+				t.Errorf("cleanup of device posture %s failed: %v", created.ID, err)
+			}
+		}
+	})
+
+	want := request
+	want.ID = created.ID
+	assert.Equal(t, want, *created)
+
+	got, err := c.DevicePostures.Get(created.ID)
+	require.NoError(t, err)
+	assert.Equal(t, want, *got)
+
+	byName, err := c.DevicePostures.GetByName(request.Name)
+	require.NoError(t, err)
+	assert.Equal(t, created.ID, byName.ID)
+
+	update := *got
+	update.Windows.CustomAntiviruses = nil
+	update.MacOS.Processes = nil
+	update.Linux.KernelVersion = nil
+	update.Android = &cloudconnexa.DevicePostureMobile{Allowed: false}
+	updated, err := c.DevicePostures.Update(created.ID, &update)
+	require.NoError(t, err)
+	assert.Equal(t, update, *updated)
+
+	got, err = c.DevicePostures.Get(created.ID)
+	require.NoError(t, err)
+	assert.Equal(t, update, *got)
+
+	require.NoError(t, c.DevicePostures.Delete(created.ID))
+	_, err = c.DevicePostures.Get(created.ID)
+	var apiErr *cloudconnexa.ErrClientResponse
+	require.ErrorAs(t, err, &apiErr)
+	fmt.Printf("get of deleted device posture returned %d: %s\n", apiErr.StatusCode(), apiErr.Body())
+}

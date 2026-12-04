@@ -89,4 +89,4 @@ Sentinel errors live in `cloudconnexa/errors.go` (`ErrCredentialsRequired`, `Err
 
 ## API version
 
-Targets CloudConnexa API v1.2.0. Field structs (e.g., `User`, `Session`) are documented as matching specific API schema versions — keep those doc comments accurate when DTOs change.
+Targets CloudConnexa API v1.2.0, plus the v1.2.6 Device Posture service and certificate CN fields. Field structs (e.g., `User`, `Session`) are documented as matching specific API schema versions — keep those doc comments accurate when DTOs change.
