@@ -168,6 +168,7 @@ type Client struct {
 	Settings            *SettingsService
 	Sessions            *SessionsService
 	Devices             *DevicesService
+	DevicePostures      *DevicePosturesService
 }
 
 type service struct {
@@ -297,6 +298,7 @@ func NewClientWithOptions(baseURL, clientID, clientSecret string, opts *ClientOp
 	c.Settings = (*SettingsService)(&c.common)
 	c.Sessions = (*SessionsService)(&c.common)
 	c.Devices = (*DevicesService)(&c.common)
+	c.DevicePostures = (*DevicePosturesService)(&c.common)
 	return c, nil
 }
 

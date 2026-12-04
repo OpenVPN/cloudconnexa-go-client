@@ -229,6 +229,7 @@ The client provides **100% coverage** of the CloudConnexa API v1.2.0 with all pu
 
 - **Access Groups** - Fine-grained access policies and rules
 - **Location Contexts** - Location-based access controls
+- **Device Postures** - Device Posture policies: OS, OpenVPN Connect and kernel versions, antivirus, disk encryption, certificates, processes and Linux distributions
 - **Settings** - System-wide configuration and preferences
 
 ### **API v1.1.0 Features**
@@ -245,6 +246,11 @@ The client provides **100% coverage** of the CloudConnexa API v1.2.0 with all pu
 - **Connector Lifecycle Management**: Activate and suspend host and network connectors
 - **IPsec Enhancements**: CloudConnexa public IP (`serverIp`), server ID, and connector state fields
 - **Licensed Status**: Track licensing status for users and connectors (`licensed` field)
+
+### **API v1.2.6 Features**
+
+- **Device Posture Policies**: Create, read, update and delete policies with every check, including custom antiviruses, macOS processes, OpenVPN Connect version, mobile OS version, Linux kernel version and distributions
+- **Certificate CN**: Optional certificate common name (`cn`) on devices, network connectors and host connectors
 
 ### **All Endpoints Support**
 
