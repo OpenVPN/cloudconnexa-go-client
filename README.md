@@ -187,18 +187,32 @@ if err != nil {
     log.Fatal(err)
 }
 
-// Create DNS record
+// Create an A/AAAA record
 record := cloudconnexa.DNSRecord{
-    Domain:      "api.internal.company.com",
-    Description: "Internal API endpoint",
-    IPAddress:   "10.0.1.100",
+    Domain:        "api.internal.company.com",
+    Description:   "Internal API endpoint",
+    IPV4Addresses: []string{"10.0.1.100"},
 }
 
 createdRecord, err := client.DNSRecords.Create(record)
 if err != nil {
     log.Fatal(err)
 }
+
+// Create a CNAME record: set the target domain name instead of addresses
+alias := cloudconnexa.DNSRecord{
+    Domain:      "www.internal.company.com",
+    Description: "Alias for the internal API",
+    CNAME:       "api.internal.company.com",
+}
+
+createdAlias, err := client.DNSRecords.Create(alias)
+if err != nil {
+    log.Fatal(err)
+}
 ```
+
+A DNS record holds either addresses or a target domain name, not both. `CNAME` is left out of the request when empty, and it needs a CloudConnexa backend with CNAME support.
 
 ## API Coverage
 
