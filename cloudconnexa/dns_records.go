@@ -14,12 +14,17 @@ var (
 )
 
 // DNSRecord represents a DNS record in CloudConnexa.
+// A record is either an A/AAAA record (one or both address lists) or a CNAME
+// record (CNAME only).
 type DNSRecord struct {
 	ID            string   `json:"id"`
 	Domain        string   `json:"domain"`
 	Description   string   `json:"description"`
 	IPV4Addresses []string `json:"ipv4Addresses"`
 	IPV6Addresses []string `json:"ipv6Addresses"`
+	// CNAME is the target domain name of a CNAME record. It is left out of the
+	// request when empty, because the API rejects an empty value.
+	CNAME string `json:"cname,omitempty"`
 }
 
 // DNSRecordPageResponse represents a paginated response of DNS records.
